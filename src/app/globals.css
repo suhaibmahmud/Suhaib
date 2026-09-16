@@ -1,0 +1,18 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root { color-scheme: dark; }
+
+* { box-sizing: border-box; }
+
+body { margin: 0; background: #080b14; color: #e5e7eb; }
+
+::selection { background: #2dd4bf; color: #07111a; }
+
+.grid-bg {
+  background-image: linear-gradient(rgba(148, 163, 184, 0.055) 1px, transparent 1px), linear-gradient(90deg, rgba(148, 163, 184, 0.055) 1px, transparent 1px);
+  background-size: 36px 36px;
+}
+
+.section-anchor { scroll-margin-top: 6rem; }
