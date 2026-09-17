@@ -1,6 +1,6 @@
-# Suhaib Mahmood Portfolio
+# Portfolio
 
-A single-page Next.js portfolio for Suhaib Mahmood, combining computer vision and AI engineering work with CRM, workflow automation, and web systems work.
+A single-page Next.js portfolio, combining computer vision and AI engineering work with CRM, workflow automation, and web systems work.
 
 ## Run locally
 
