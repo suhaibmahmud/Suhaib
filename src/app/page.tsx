@@ -18,13 +18,12 @@ import {
   MapPin,
   Menu,
   Network,
-  Phone,
   Send,
   Sparkles,
   Trophy,
   X,
 } from "lucide-react";
-import { FormEvent, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
 
 type Project = {
   title: string;
@@ -100,6 +99,62 @@ const skillGroups = [
 
 const navItems = ["About", "Projects", "Experience", "Skills", "Contact"];
 
+const introLines = ["Hello, I'm", "Suhaib", "Mahmood."];
+const introLength = introLines.join("").length;
+
+function TypedIntroduction() {
+  const [typed, setTyped] = useState(0);
+
+  useEffect(() => {
+    const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let timer: ReturnType<typeof setTimeout>;
+    let position = 0;
+    const tick = () => {
+      position += 1;
+      setTyped(position);
+      if (position < introLength) {
+        timer = setTimeout(tick, position === introLines[0].length ? 350 : 100);
+      }
+    };
+    const finish = () => {
+      if (preference.matches) {
+        clearTimeout(timer);
+        setTyped(introLength);
+      }
+    };
+    if (preference.matches) finish();
+    else timer = setTimeout(tick, 450);
+    preference.addEventListener("change", finish);
+    return () => {
+      clearTimeout(timer);
+      preference.removeEventListener("change", finish);
+    };
+  }, []);
+
+  const line = (index: number) => {
+    const text = introLines[index];
+    const offset = introLines.slice(0, index).join("").length;
+    const count = Math.max(0, Math.min(text.length, typed - offset));
+    const active = (index === 0 || typed > offset) &&
+      (index === introLines.length - 1 || typed <= offset + text.length);
+    return (
+      <span aria-hidden="true" className="relative block">
+        <span className="invisible">{text}</span>
+        <span className="intro-typed absolute left-0 top-0 whitespace-nowrap">
+          {text.slice(0, count).split("").map((character, i) => <span key={i} className={character === "." ? "text-teal-300" : undefined}>{character}</span>)}
+          {active && <span className="intro-cursor" />}
+        </span>
+        <span className="intro-static absolute left-0 top-0">{index === 2 ? <>Mahmood<span className="text-teal-300">.</span></> : text}</span>
+      </span>
+    );
+  };
+
+  return <>
+    <p className="mt-8 font-mono text-sm text-indigo-300"><span className="sr-only">Hello, I&apos;m</span>{line(0)}</p>
+    <h1 className="mt-2 text-5xl font-bold tracking-tight text-white sm:text-7xl"><span className="sr-only">Suhaib Mahmood.</span>{line(1)}{line(2)}</h1>
+  </>;
+}
+
 function SectionHeading({ eyebrow, title, text }: { eyebrow: string; title: string; text?: string }) {
   return <div className="max-w-2xl"><p className="mb-3 text-sm font-semibold uppercase tracking-[0.2em] text-teal-300">{eyebrow}</p><h2 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">{title}</h2>{text && <p className="mt-4 leading-7 text-slate-400">{text}</p>}</div>;
 }
@@ -125,24 +180,23 @@ export default function Home() {
 
   return (
     <main className="overflow-x-hidden bg-ink text-slate-200">
-      <header className="fixed inset-x-0 top-0 z-40 border-b border-white/5 bg-[#080b14]/85 backdrop-blur-xl">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5 sm:px-8">
-          <button onClick={() => jumpTo("#top")} className="font-mono text-lg font-bold tracking-tighter text-white">SM<span className="text-teal-300">.</span></button>
-          <nav className="hidden items-center gap-6 md:flex">{navItems.map((item) => <button key={item} onClick={() => jumpTo(`#${item.toLowerCase()}`)} className="text-sm text-slate-400 transition hover:text-white">{item}</button>)}</nav>
-          <button onClick={() => jumpTo("#contact")} className="hidden rounded-full bg-teal-300 px-4 py-2 text-sm font-semibold text-slate-950 transition hover:bg-teal-200 md:block">Hire Me</button>
-          <button onClick={() => setMenuOpen(!menuOpen)} aria-label="Toggle navigation" className="rounded-lg p-2 text-slate-300 md:hidden">{menuOpen ? <X size={22} /> : <Menu size={22} />}</button>
+      <header className="site-header fixed inset-x-0 top-0 z-40 border-b border-teal-300/15 bg-[#080b14]/90 shadow-[0_8px_40px_rgba(0,0,0,0.25)] backdrop-blur-xl">
+        <div className="mx-auto flex h-20 max-w-6xl items-center justify-between gap-4 px-5 sm:px-8">
+          <button onClick={() => jumpTo("#top")} aria-label="Back to top" className="rounded-xl border border-teal-300/20 bg-teal-300/5 px-3 py-2 font-mono text-2xl font-bold tracking-tighter text-white transition hover:border-teal-300/60 hover:bg-teal-300/10">SM<span className="text-teal-300">.</span></button>
+          <nav aria-label="Main navigation" className="hidden items-center gap-1 rounded-full border border-white/10 bg-white/[0.03] p-1 lg:flex">{navItems.map((item) => <button key={item} onClick={() => jumpTo(`#${item.toLowerCase()}`)} className="nav-link relative rounded-full px-4 py-2.5 text-lg font-semibold text-slate-200 transition hover:bg-teal-300/10 hover:text-teal-200">{item}</button>)}</nav>
+          <button onClick={() => jumpTo("#contact")} className="hidden items-center gap-2 rounded-full bg-gradient-to-r from-teal-300 to-cyan-300 px-5 py-2.5 text-base font-bold text-slate-950 shadow-[0_0_24px_rgba(94,234,212,0.15)] transition hover:shadow-[0_0_30px_rgba(94,234,212,0.3)] lg:inline-flex">Hire Me <ArrowUpRight size={18} /></button>
+          <button onClick={() => setMenuOpen(!menuOpen)} aria-label={menuOpen ? "Close navigation" : "Open navigation"} aria-expanded={menuOpen} aria-controls="mobile-navigation" className="rounded-xl border border-white/10 bg-white/5 p-3 text-teal-200 transition hover:bg-teal-300/10 lg:hidden">{menuOpen ? <X size={24} /> : <Menu size={24} />}</button>
         </div>
-        {menuOpen && <div className="border-t border-white/5 bg-[#080b14] px-5 py-4 md:hidden">{navItems.map((item) => <button key={item} onClick={() => jumpTo(`#${item.toLowerCase()}`)} className="block w-full py-2 text-left text-sm text-slate-300">{item}</button>)}</div>}
+        {menuOpen && <nav id="mobile-navigation" aria-label="Mobile navigation" className="border-t border-white/10 bg-[#080b14] px-5 py-4 lg:hidden">{navItems.map((item) => <button key={item} onClick={() => jumpTo(`#${item.toLowerCase()}`)} className="flex w-full items-center justify-between rounded-xl px-4 py-3 text-left text-lg font-semibold text-slate-200 transition hover:bg-teal-300/10 hover:text-teal-200">{item}<ArrowUpRight size={18} className="text-teal-300" /></button>)}</nav>}
       </header>
 
-      <section id="top" className="grid-bg relative isolate min-h-[760px] overflow-hidden pt-16">
+      <section id="top" className="grid-bg relative isolate min-h-[760px] overflow-hidden pt-20">
         <div className="absolute left-[-12rem] top-20 -z-10 h-[28rem] w-[28rem] rounded-full bg-indigo-500/15 blur-[120px]" />
         <div className="absolute right-[-10rem] top-48 -z-10 h-[24rem] w-[24rem] rounded-full bg-teal-400/10 blur-[100px]" />
         <div className="mx-auto grid max-w-6xl gap-14 px-5 pb-20 pt-24 sm:px-8 lg:grid-cols-[1.25fr_.75fr] lg:items-center lg:pt-32">
           <div>
             <div className="inline-flex items-center gap-2 rounded-full border border-teal-300/20 bg-teal-300/10 px-3 py-1.5 text-xs font-medium text-teal-200"><span className="h-1.5 w-1.5 animate-pulse rounded-full bg-teal-300" /> Available for AI & Automation Roles</div>
-            <p className="mt-8 font-mono text-sm text-indigo-300">Hello, I&apos;m</p>
-            <h1 className="mt-2 text-5xl font-bold tracking-tight text-white sm:text-7xl">Suhaib<br />Mahmood<span className="text-teal-300">.</span></h1>
+            <TypedIntroduction />
             <p className="mt-6 max-w-2xl text-xl font-medium leading-8 text-transparent sm:text-2xl" style={{ backgroundImage: "linear-gradient(90deg, #5eead4, #a5b4fc)", backgroundClip: "text" }}>AI Engineer &amp; Workflow Automation Specialist</p>
             <p className="mt-6 max-w-xl leading-7 text-slate-400">BS Artificial Intelligence graduate with production experience spanning deep learning models, custom computer vision pipelines, and automated CRM architectures for international businesses. I turn complex data and manual workflows into self-operating, scalable engines.</p>
             <div className="mt-8 flex flex-wrap gap-3">
@@ -171,7 +225,7 @@ export default function Home() {
 
       <section className="mx-auto grid max-w-6xl gap-12 px-5 py-24 sm:px-8 lg:grid-cols-[1fr_.9fr]"><div><SectionHeading eyebrow="05 · Education" title="Curious by training. Competitive by nature." /><div className="mt-8 space-y-5"><div className="flex gap-4"><GraduationCap className="mt-1 text-teal-300" /><div><p className="font-semibold text-white">Bachelor of Science in Artificial Intelligence</p><p className="mt-1 text-sm leading-6 text-slate-400">National University of Technology (NUTECH), Islamabad, Pakistan · Oct 2022 – Jul 2026</p></div></div><div className="flex gap-4"><Code2 className="mt-1 text-indigo-300" /><p className="text-sm leading-6 text-slate-400">Coursework: Deep Learning, Computer Vision, Data Mining, Web Technologies, Operating Systems, Software Engineering, and RESTful APIs.</p></div><div className="flex gap-4"><Trophy className="mt-1 text-amber-300" /><p className="text-sm leading-6 text-slate-400">2nd Runner-Up, NUTECH Inter-Departmental Badminton Championship - a reflection of discipline, resilience, and active teamwork.</p></div></div></div><div className="rounded-3xl border border-teal-300/15 bg-gradient-to-br from-teal-300/10 to-indigo-400/10 p-8"><p className="font-mono text-sm text-teal-200">Currently available</p><h3 className="mt-4 text-2xl font-semibold text-white">Open to global remote and hybrid opportunities.</h3><p className="mt-4 leading-7 text-slate-400">For AI engineering, computer vision, CRM automation, or workflow systems, let&apos;s discuss the problem worth solving.</p><button onClick={() => jumpTo("#contact")} className="mt-7 inline-flex items-center gap-2 rounded-full bg-white px-5 py-3 text-sm font-semibold text-slate-950">Start a conversation <Send size={15} /></button></div></section>
 
-      <section id="contact" className="section-anchor border-t border-white/5 bg-[#070a12] py-24"><div className="mx-auto grid max-w-6xl gap-12 px-5 sm:px-8 lg:grid-cols-[.85fr_1.15fr]"><div><SectionHeading eyebrow="06 · Contact" title="Let&apos;s build something that moves on its own." /><p className="mt-5 max-w-md leading-7 text-slate-400">Whether you need an intelligent vision pipeline, a reliable CRM engine, or an AI agent that makes your team faster, I&apos;d be glad to hear about it.</p><div className="mt-8 space-y-4"><a href="mailto:suhaib.mahmud22@gmail.com" className="flex items-center gap-3 text-sm text-slate-300 transition hover:text-teal-200"><Mail size={18} className="text-teal-300" />suhaib.mahmud22@gmail.com</a><a href="https://wa.me/923000548988" target="_blank" rel="noreferrer" className="flex items-center gap-3 text-sm text-slate-300 transition hover:text-teal-200"><Phone size={18} className="text-teal-300" />+92 300 0548988</a><p className="flex items-center gap-3 text-sm text-slate-300"><MapPin size={18} className="text-teal-300" />Islamabad, Pakistan</p></div></div><form onSubmit={submitForm} className="rounded-2xl border border-white/10 bg-slate-900/40 p-6 sm:p-8"><div className="grid gap-5 sm:grid-cols-2"><label className="text-sm text-slate-300">Name<input required name="name" className="mt-2 w-full rounded-lg border border-white/10 bg-slate-950 px-3 py-3 text-sm outline-none transition focus:border-teal-300" placeholder="Your name" /></label><label className="text-sm text-slate-300">Email<input required type="email" name="email" className="mt-2 w-full rounded-lg border border-white/10 bg-slate-950 px-3 py-3 text-sm outline-none transition focus:border-teal-300" placeholder="you@company.com" /></label></div><label className="mt-5 block text-sm text-slate-300">Project type<select name="projectType" className="mt-2 w-full rounded-lg border border-white/10 bg-slate-950 px-3 py-3 text-sm text-slate-300 outline-none focus:border-teal-300"><option>AI / Computer Vision</option><option>CRM / Workflow Automation</option><option>AI Agent / LLM Integration</option><option>Web Application</option><option>Other</option></select></label><label className="mt-5 block text-sm text-slate-300">Message<textarea required name="message" rows={4} className="mt-2 w-full resize-none rounded-lg border border-white/10 bg-slate-950 px-3 py-3 text-sm outline-none transition focus:border-teal-300" placeholder="Tell me a little about your project..." /></label><button type="submit" className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-teal-300 px-5 py-3 text-sm font-semibold text-slate-950 transition hover:bg-teal-200">Send project inquiry <Send size={16} /></button>{sent && <p className="mt-4 text-center text-sm text-teal-200">Thanks - your inquiry is ready to send. I&apos;ll be in touch shortly.</p>}</form></div></section>
+      <section id="contact" className="section-anchor border-t border-white/5 bg-[#070a12] py-24"><div className="mx-auto grid max-w-6xl gap-12 px-5 sm:px-8 lg:grid-cols-[.85fr_1.15fr]"><div><SectionHeading eyebrow="06 · Contact" title="Let&apos;s build something that moves on its own." /><p className="mt-5 max-w-md leading-7 text-slate-400">Whether you need an intelligent vision pipeline, a reliable CRM engine, or an AI agent that makes your team faster, I&apos;d be glad to hear about it.</p><div className="mt-8 space-y-4"><a href="mailto:suhaib.mahmud22@gmail.com" className="flex items-center gap-3 text-sm text-slate-300 transition hover:text-teal-200"><Mail size={18} className="text-teal-300" />suhaib.mahmud22@gmail.com</a><p className="flex items-center gap-3 text-sm text-slate-300"><MapPin size={18} className="text-teal-300" />Islamabad, Pakistan</p></div></div><form onSubmit={submitForm} className="rounded-2xl border border-white/10 bg-slate-900/40 p-6 sm:p-8"><div className="grid gap-5 sm:grid-cols-2"><label className="text-sm text-slate-300">Name<input required name="name" className="mt-2 w-full rounded-lg border border-white/10 bg-slate-950 px-3 py-3 text-sm outline-none transition focus:border-teal-300" placeholder="Your name" /></label><label className="text-sm text-slate-300">Email<input required type="email" name="email" className="mt-2 w-full rounded-lg border border-white/10 bg-slate-950 px-3 py-3 text-sm outline-none transition focus:border-teal-300" placeholder="you@company.com" /></label></div><label className="mt-5 block text-sm text-slate-300">Project type<select name="projectType" className="mt-2 w-full rounded-lg border border-white/10 bg-slate-950 px-3 py-3 text-sm text-slate-300 outline-none focus:border-teal-300"><option>AI / Computer Vision</option><option>CRM / Workflow Automation</option><option>AI Agent / LLM Integration</option><option>Web Application</option><option>Other</option></select></label><label className="mt-5 block text-sm text-slate-300">Message<textarea required name="message" rows={4} className="mt-2 w-full resize-none rounded-lg border border-white/10 bg-slate-950 px-3 py-3 text-sm outline-none transition focus:border-teal-300" placeholder="Tell me a little about your project..." /></label><button type="submit" className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-teal-300 px-5 py-3 text-sm font-semibold text-slate-950 transition hover:bg-teal-200">Send project inquiry <Send size={16} /></button>{sent && <p className="mt-4 text-center text-sm text-teal-200">Thanks - your inquiry is ready to send. I&apos;ll be in touch shortly.</p>}</form></div></section>
       <footer className="border-t border-white/5 px-5 py-7 text-center text-xs text-slate-500">© {new Date().getFullYear()} Suhaib Mahmood. Built for intelligent systems and scalable workflows.</footer>
 
       <AnimatePresence>{selectedProject && <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-50 grid place-items-center bg-slate-950/80 p-4 backdrop-blur-sm" onMouseDown={() => setSelectedProject(null)}><motion.div initial={{ scale: 0.96, y: 10 }} animate={{ scale: 1, y: 0 }} exit={{ scale: 0.96, y: 10 }} onMouseDown={(event) => event.stopPropagation()} className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-white/10 bg-[#0b1020] p-6 sm:p-8"><div className="flex items-start justify-between gap-4"><div><p className="text-xs font-medium uppercase tracking-wider text-teal-300">{selectedProject.scope}</p><h2 className="mt-2 text-2xl font-semibold text-white">{selectedProject.title}</h2></div><button onClick={() => setSelectedProject(null)} aria-label="Close project details" className="rounded-lg p-2 text-slate-400 hover:bg-white/5 hover:text-white"><X size={20} /></button></div><p className="mt-5 leading-7 text-slate-400">{selectedProject.overview}</p><h3 className="mt-7 font-semibold text-white">Technical highlights</h3><ul className="mt-3 space-y-3">{selectedProject.achievements.map((achievement) => <li key={achievement} className="flex gap-3 text-sm leading-6 text-slate-300"><CheckCircle2 className="mt-1 shrink-0 text-teal-300" size={15} />{achievement}</li>)}</ul><div className="mt-7 flex flex-wrap gap-2">{selectedProject.stack.map((item) => <span key={item} className="rounded-full border border-white/10 px-3 py-1.5 text-xs text-slate-300">{item}</span>)}</div><a href="https://github.com/suhaibmahmud" target="_blank" rel="noreferrer" className="mt-8 inline-flex items-center gap-2 text-sm font-semibold text-teal-200 hover:text-teal-100"><Github size={16} /> Visit GitHub <ArrowUpRight size={15} /></a></motion.div></motion.div>}</AnimatePresence>

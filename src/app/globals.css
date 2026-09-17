@@ -16,3 +16,56 @@ body { margin: 0; background: #080b14; color: #e5e7eb; }
 }
 
 .section-anchor { scroll-margin-top: 6rem; }
+
+.site-header::after {
+  content: "";
+  position: absolute;
+  inset: auto 15% -1px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #5eead4, #818cf8, transparent);
+  pointer-events: none;
+}
+
+:where(button, a, input, select, textarea):focus-visible {
+  outline: 2px solid #5eead4;
+  outline-offset: 4px;
+}
+
+.nav-link::after {
+  content: "";
+  position: absolute;
+  bottom: 4px;
+  left: calc(50% - 2px);
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #5eead4;
+  opacity: 0;
+  transition: opacity 150ms ease;
+}
+
+.nav-link:hover::after,
+.nav-link:focus-visible::after { opacity: 1; }
+
+.intro-cursor {
+  display: inline-block;
+  width: 0.045em;
+  min-width: 2px;
+  height: 0.85em;
+  margin-left: 0.08em;
+  vertical-align: -0.04em;
+  background: #5eead4;
+  animation: intro-blink 1s step-end infinite;
+}
+
+.intro-static { display: none; }
+
+@keyframes intro-blink {
+  50% { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intro-typed { display: none; }
+  .intro-static { display: inline; }
+  .intro-cursor { animation: none; }
+}
