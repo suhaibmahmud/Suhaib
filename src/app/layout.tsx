@@ -6,7 +6,7 @@ const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 
 export const metadata: Metadata = {
   title: "Suhaib Mahmood | AI & Automation Engineer",
-  description: "Portfolio of Suhaib Mahmood, Associate AI Engineer and CRM Automation Specialist.",
+  description: "Explore computer vision projects, AI agents and CRM automation by Suhaib Mahmood. Download a CV or get in touch about a project or role.",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
